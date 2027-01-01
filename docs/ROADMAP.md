@@ -1,16 +1,17 @@
 # Development roadmap
 
 ## Phase 0 — Foundation
-- [x] Python package scaffold
-- [x] Configuration and environment template
-- [x] Database integration foundation
-- [x] Requirements baseline and open decisions
-- [ ] Add CI and PostgreSQL test service
+- [x] Python package scaffold and environment configuration
+- [x] Supabase PostgreSQL connection verified
+- [x] Initial database schema applied to the development Supabase project
+- [x] Requirements and permission rules clarified
+- [ ] Add CI PostgreSQL integration service
 
 ## Phase 1 — Core persistence and recruitment
-- [ ] SQLAlchemy models and Alembic migrations
-- [ ] Party creation and unique IDs
-- [ ] Dynamic role CRUD and ordering
+- [x] SQLAlchemy models for parties, roles, signups, and event history
+- [x] Initial Alembic migration
+- [ ] Party creation service and unique party IDs
+- [ ] Dynamic role CRUD and safe reordering
 - [ ] Recruitment embed renderer
 - [ ] Automatic thread creation
 - [ ] Persist and recover message/thread identifiers
@@ -19,15 +20,16 @@
 - [ ] Numbered reply signup
 - [ ] Bot mention signup
 - [ ] Unregister flow
-- [ ] Capacity, duplicate, closed-party validation
+- [ ] Atomic capacity and duplicate validation
+- [ ] Closed-party validation
 - [ ] Signup confirmations and event history
 
 ## Phase 3 — Management
-- [ ] Header/footer editing
-- [ ] Role editing and occupied-role confirmation
-- [ ] Player add/remove/replace/move
+- [ ] Creator-only party configuration commands
+- [ ] Admin-only player add/remove/replace/move commands
+- [ ] Occupied-role deletion confirmation
 - [ ] Status controls and permission checks
-- [ ] In-place message synchronization
+- [ ] In-place recruitment message synchronization
 
 ## Phase 4 — Statistics
 - [ ] Recruitment creation metrics
@@ -35,8 +37,8 @@
 - [ ] Date-range filters and timezone presentation
 - [ ] Admin/role-based statistics permissions
 
-## Phase 5 — Hardening
-- [ ] Automated unit/integration tests
+## Phase 5 — Hardening and release
+- [ ] Unit and PostgreSQL integration tests
 - [ ] Restart and recovery tests
 - [ ] Permission and concurrency tests
-- [ ] Documentation and deployment guide
+- [ ] Deployment and administrator documentation
