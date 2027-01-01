@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     String,
     UniqueConstraint,
     func,
@@ -30,6 +31,7 @@ class PartySignup(Base):
             ondelete="CASCADE",
             name="fk_party_signups_role_party",
         ),
+        Index("ix_party_signups_role_party", "role_id", "party_id"),
     )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
