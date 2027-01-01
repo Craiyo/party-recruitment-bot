@@ -11,11 +11,11 @@
 - [x] SQLAlchemy models for parties, roles, signups, and event history
 - [x] Initial Alembic migration
 - [x] Party/role/signup persistence constraints and indexes
-- [ ] Party creation service and unique party IDs
+- [x] Party creation service and UUID party IDs
 - [ ] Dynamic role CRUD and safe reordering
-- [ ] Recruitment embed renderer
-- [ ] Automatic thread creation
-- [ ] Persist and recover message/thread identifiers
+- [x] Initial recruitment embed renderer
+- [x] Automatic signup thread creation
+- [x] Persist Discord message/thread identifiers\n- [ ] Restart recovery and missing-thread repair
 
 ## Phase 2 — Signup engine
 - [x] Transactional self-signup and unregister service methods
