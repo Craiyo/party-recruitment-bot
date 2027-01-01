@@ -1,0 +1,33 @@
+name: Test build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tooling
+        run: python -m pip install --upgrade build
+      - name: Build wheel and source distribution
+        run: python -m build
+      - name: Smoke-test installed wheel
+        run: |
+          python -m venv /tmp/bot-wheel-test
+          /tmp/bot-wheel-test/bin/pip install dist/*.whl
+          /tmp/bot-wheel-test/bin/python -c "from party_recruitment_bot.bot import create_bot; from party_recruitment_bot.config import Settings; print('Package import OK')"
+      - name: Create source snapshot
+        run: git archive --format=zip --output=dist/party-recruitment-bot-source.zip HEAD
+      - name: Upload test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: party-recruitment-bot-test-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
