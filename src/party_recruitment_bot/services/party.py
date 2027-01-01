@@ -50,6 +50,10 @@ class PartyService:
             )
             self.session.add(party)
 
+            # PartyEvent has a database FK to Party but no ORM relationship.
+            # Flush the party (and its cascaded roles) before inserting the event.
+            await self.session.flush()
+
             self.session.add(
                 PartyEvent(
                     id=uuid4(),
