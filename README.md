@@ -8,7 +8,7 @@ A configurable Discord bot for creating party-recruitment posts, managing role s
 
 - SQLAlchemy models for parties, configurable roles, active signups, and append-only party events.
 - Alembic migrations for the PostgreSQL schema.
-- Transactional signup service operations for self-signup, unregistering, and administrator add/remove/move actions.
+- Transactional signup service operations for self-signup, unregistering, and administrator add/remove/move/replace/correct actions.
 - Party-row locking to serialize signup changes and prevent capacity races between bot operations.
 - Database uniqueness constraint enforcing one active role per player per party.
 - Audit events recording signup, departure, and administrator changes.
