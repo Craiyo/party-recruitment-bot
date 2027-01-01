@@ -2,17 +2,25 @@
 
 A configurable Discord bot for creating party-recruitment posts, managing role signups, and recording recruitment activity.
 
-> **Development status:** database foundation is implemented. Discord recruitment commands and the signup workflow are under active development. This is not yet a production-ready bot.
+> **Development status:** PostgreSQL persistence and the transactional signup service layer are implemented. Discord commands, message/thread integration, and end-to-end behavior are still under development. This is not yet production-ready.
 
-## Current capabilities and design
+## Implemented foundation
 
-- Per-party configurable title, description, footer, roles, ordering, and optional role capacity.
-- Automatic discussion thread for each recruitment post; the original post is edited in place as the roster changes.
-- Numbered role signup and `-` unregister commands in the party thread.
-- Multiple parties per Discord server, persisted in PostgreSQL.
-- Append-only event history for party creation, signups, departures, and administrative changes.
-- UTC timestamps with configurable display timezone.
-- One active role per player per party.
+- SQLAlchemy models for parties, configurable roles, active signups, and append-only party events.
+- Alembic migrations for the PostgreSQL schema.
+- Transactional signup service operations for self-signup, unregistering, and administrator add/remove/move actions.
+- Party-row locking to serialize signup changes and prevent capacity races between bot operations.
+- Database uniqueness constraint enforcing one active role per player per party.
+- Audit events recording signup, departure, and administrator changes.
+
+## Planned Discord features
+
+- Custom recruitment header/title, description, footer, emojis, and mentions.
+- Numbered dynamic roles with player names and optional capacity.
+- Automatic discussion thread for each recruitment post.
+- Numbered role signup and `-` unregister replies in the party thread.
+- Live synchronization of the original recruitment post.
+- Statistics with date filters and configurable display timezone.
 
 ## Permission model
 
@@ -79,7 +87,6 @@ alembic upgrade head
 
 ```bash
 ruff check .
-ruff format --check .
 pytest
 ```
 
@@ -97,7 +104,8 @@ The Discord application must have the message content intent enabled for the pla
 src/party_recruitment_bot/
   cogs/       Discord command and event handlers
   db/         SQLAlchemy models and session setup
-  domain/     Domain enums and rules
+  domain/     Domain enums and errors
+  services/   Transactional recruitment operations
 migrations/   Alembic migration environment and revisions
 docs/         Requirements and development roadmap
 tests/        Automated tests
