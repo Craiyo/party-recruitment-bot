@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -15,6 +16,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ...domain.enums import RecruitmentStatus
 from ..base import Base
+
+if TYPE_CHECKING:
+    from .role import PartyRole
+    from .signup import PartySignup
 
 
 class Party(Base):
