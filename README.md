@@ -1,59 +1,113 @@
 # Party Recruitment Bot
 
-A configurable Discord party recruitment bot with dynamic role signups, automatic threads, persistent party management, and recruitment statistics.
+A configurable Discord bot for creating party-recruitment posts, managing role signups, and recording recruitment activity.
 
-## Planned capabilities
+> **Development status:** database foundation is implemented. Discord recruitment commands and the signup workflow are under active development. This is not yet a production-ready bot.
 
-- Custom recruitment headers, descriptions, footers, and role lists
-- Per-party role configuration with optional capacity limits
-- Automatic thread creation for each recruitment post
-- Numbered role signup and `-` unregister flow
-- Recruiting/closed status with creator/admin permissions
-- Organizer/admin tools for editing roles and registrations
-- Persistent data and historical activity statistics
-- UTC event timestamps with configurable display timezone
+## Current capabilities and design
 
-## Requirements
+- Per-party configurable title, description, footer, roles, ordering, and optional role capacity.
+- Automatic discussion thread for each recruitment post; the original post is edited in place as the roster changes.
+- Numbered role signup and `-` unregister commands in the party thread.
+- Multiple parties per Discord server, persisted in PostgreSQL.
+- Append-only event history for party creation, signups, departures, and administrative changes.
+- UTC timestamps with configurable display timezone.
+- One active role per player per party.
+
+## Permission model
+
+| Action | Party creator | Regular member | Server administrator |
+|---|---:|---:|---:|
+| Edit party text and role configuration | Yes | No | Yes |
+| Reorder, rename, add, or remove roles | Yes | No | Yes |
+| Change role capacity | Yes | No | Yes |
+| Close or reopen recruitment | Yes | No | Yes |
+| Sign up or unregister themselves | Yes | Yes | Yes |
+| Add, remove, replace, or move another player | No | No | Yes |
+
+Every administrator-initiated player change is recorded with the acting administrator and affected player. Moving a player between roles does not count as a new signup. Removing an occupied role requires confirmation.
+
+## Technology
 
 - Python 3.11+
+- discord.py 2.x
 - PostgreSQL 15+
-- A Discord application and bot token
+- SQLAlchemy 2.x (async)
+- asyncpg
+- Alembic
+- pytest and Ruff
 
-## Quick start
+Supabase can host the PostgreSQL database. The bot connects using its PostgreSQL connection string; it does not require the Supabase public API.
 
-1. Create a PostgreSQL database.
-2. Copy `.env.example` to `.env` and configure it.
-3. Install the project:
+## Setup
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
-   pip install -e ".[dev]"
-   ```
-
-4. Invite the bot with the required application-command and thread/message permissions.
-5. Start the bot:
-
-   ```bash
-   party-recruitment-bot
-   ```
-
-## Configuration
-
-See `.env.example`. Never commit `.env` or expose your bot token.
-
-## Development
+### 1. Clone and install
 
 ```bash
-pytest
-ruff check .
-ruff format --check .
+git clone https://github.com/Craiyo/party-recruitment-bot.git
+cd party-recruitment-bot
+
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
 ```
 
-## Project status
+On Windows PowerShell, activate the environment with:
 
-Initial scaffold. Features will be implemented incrementally; see `docs/ROADMAP.md`.
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 2. Configure environment
+
+Copy `.env.example` to `.env` and set:
+
+- `DISCORD_TOKEN`: the bot token from the Discord Developer Portal.
+- `DATABASE_URL`: PostgreSQL URL using the `postgresql+asyncpg://` driver.
+- `DEFAULT_TIMEZONE`: timezone used when displaying event timestamps (for example, `Asia/Kolkata`).
+- `LOG_LEVEL`: application log level.
+
+Keep `.env` private. Never commit tokens, passwords, or connection strings.
+
+### 3. Apply database migrations
+
+```bash
+alembic upgrade head
+```
+
+### 4. Run checks
+
+```bash
+ruff check .
+ruff format --check .
+pytest
+```
+
+### 5. Start the bot
+
+```bash
+party-recruitment-bot
+```
+
+The Discord application must have the message content intent enabled for the planned thread-reply signup flow. Invite it with the bot and application-command scopes and the message/thread permissions needed by the features you enable.
+
+## Project structure
+
+```text
+src/party_recruitment_bot/
+  cogs/       Discord command and event handlers
+  db/         SQLAlchemy models and session setup
+  domain/     Domain enums and rules
+migrations/   Alembic migration environment and revisions
+docs/         Requirements and development roadmap
+tests/        Automated tests
+```
+
+## Documentation
+
+- [Requirements](docs/REQUIREMENTS.md)
+- [Development roadmap](docs/ROADMAP.md)
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).
