@@ -178,6 +178,53 @@ class SignupService:
             await self.session.flush()
             return signup
 
+
+    async def admin_replace(
+        self,
+        *,
+        party_id: UUID,
+        old_player_id: int,
+        new_player_id: int,
+        new_player_name: str,
+        actor_id: int,
+    ) -> PartySignup:
+        """Replace a roster member; the replacement is recorded as a new join."""
+        async with self.session.begin():
+            party = await self._locked_party(party_id)
+            signup = await self._signup_for_player(party_id, old_player_id)
+            if signup is None:
+                raise NotSignedUp("The player being replaced has no active signup.")
+
+            if old_player_id != new_player_id:
+                replacement = await self._signup_for_player(party_id, new_player_id)
+                if replacement is not None:
+                    raise AlreadySignedUp(
+                        "The replacement player already occupies a role in this party."
+                    )
+                self._add_event(
+                    party,
+                    "signup_removed_admin",
+                    player_id=old_player_id,
+                    actor_id=actor_id,
+                    role_id=signup.role_id,
+                    details={"reason": "replaced"},
+                )
+                self._add_event(
+                    party,
+                    "signup_joined",
+                    player_id=new_player_id,
+                    actor_id=actor_id,
+                    role_id=signup.role_id,
+                    details={"source": SignupSource.ADMIN, "replaced_player_id": old_player_id},
+                )
+                signup.source = SignupSource.ADMIN
+                signup.added_by = actor_id
+
+            signup.player_id = new_player_id
+            signup.player_name = new_player_name
+            await self.session.flush()
+            return signup
+
     async def _locked_party(self, party_id: UUID) -> Party:
         party = await self.session.scalar(
             select(Party).where(Party.id == party_id).with_for_update()
