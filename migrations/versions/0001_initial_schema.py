@@ -89,7 +89,7 @@ def upgrade() -> None:
     for column in ("party_id", "guild_id", "event_type", "player_id", "occurred_at"):
         op.create_index(f"ix_party_events_{column}", "party_events", [column])
 
-    for table in ("parties", "party_roles", "party_signups", "party_events"):
+    for table in ("parties", "party_roles", "party_signups", "party_events", "alembic_version"):
         op.execute(f'ALTER TABLE public.{table} ENABLE ROW LEVEL SECURITY')
 
 
