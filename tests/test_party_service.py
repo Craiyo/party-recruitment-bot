@@ -18,7 +18,7 @@ class FakeSession:
     def __init__(self, scalar_result=None):
         self.scalar_result = scalar_result
         self.added = []
-        self.flushed = False
+        self.flush_snapshots = []
 
     def begin(self):
         return Transaction()
@@ -30,11 +30,11 @@ class FakeSession:
         return self.scalar_result
 
     async def flush(self):
-        self.flushed = True
+        self.flush_snapshots.append(tuple(self.added))
 
 
 @pytest.mark.asyncio
-async def test_create_party_persists_roles_and_creation_event():
+async def test_create_party_persists_party_before_creation_event():
     session = FakeSession()
     service = PartyService(session)
 
@@ -60,7 +60,12 @@ async def test_create_party_persists_roles_and_creation_event():
     event = session.added[-1]
     assert event.event_type == "party_created"
     assert event.details == {"role_count": 2}
-    assert session.flushed
+
+    # The first flush persists the party and its cascaded roles. Only then
+    # is the FK-dependent audit event added and flushed.
+    assert len(session.flush_snapshots) == 2
+    assert session.flush_snapshots[0] == (party,)
+    assert session.flush_snapshots[1] == (party, event)
 
 
 @pytest.mark.asyncio
@@ -85,4 +90,4 @@ async def test_attach_discord_message_saves_message_and_thread_ids():
 
     assert party.message_id == 40
     assert party.thread_id == 50
-    assert session.flushed
+    assert len(session.flush_snapshots) == 1
