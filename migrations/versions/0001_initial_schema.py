@@ -1,7 +1,7 @@
 """Initial party, role, signup, and audit schema."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "0001_initial_schema"
@@ -23,8 +23,18 @@ def upgrade() -> None:
         sa.Column("description", sa.Text(), nullable=False),
         sa.Column("footer", sa.String(length=2000), nullable=False),
         sa.Column("status", sa.String(length=16), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
         sa.CheckConstraint("status IN ('recruiting', 'closed')", name="ck_parties_status"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("guild_id", "id", name="uq_parties_guild_id_id"),
@@ -39,9 +49,17 @@ def upgrade() -> None:
         sa.Column("name", sa.String(length=100), nullable=False),
         sa.Column("position", sa.Integer(), nullable=False),
         sa.Column("capacity", sa.Integer(), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
         sa.CheckConstraint("position >= 1", name="ck_party_roles_position_positive"),
-        sa.CheckConstraint("capacity IS NULL OR capacity >= 1", name="ck_party_roles_capacity_positive"),
+        sa.CheckConstraint(
+            "capacity IS NULL OR capacity >= 1",
+            name="ck_party_roles_capacity_positive",
+        ),
         sa.ForeignKeyConstraint(["party_id"], ["parties.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("party_id", "position", name="uq_party_roles_party_position"),
@@ -58,7 +76,12 @@ def upgrade() -> None:
         sa.Column("player_name", sa.String(length=100), nullable=False),
         sa.Column("source", sa.String(length=20), nullable=False),
         sa.Column("added_by", sa.BigInteger(), nullable=True),
-        sa.Column("joined_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column(
+            "joined_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
         sa.CheckConstraint("source IN ('self_service', 'admin')", name="ck_party_signups_source"),
         sa.ForeignKeyConstraint(["party_id"], ["parties.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(
@@ -82,7 +105,12 @@ def upgrade() -> None:
         sa.Column("actor_id", sa.BigInteger(), nullable=True),
         sa.Column("role_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("details", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
-        sa.Column("occurred_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column(
+            "occurred_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
         sa.ForeignKeyConstraint(["party_id"], ["parties.id"], ondelete="SET NULL"),
         sa.PrimaryKeyConstraint("id"),
     )
