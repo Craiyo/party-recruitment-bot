@@ -61,6 +61,19 @@ class RecruitmentCommands(commands.Cog):
             await interaction.response.send_message(str(exc), ephemeral=True)
             return
 
+        estimated_embed_length = (
+            len(title)
+            + len(description)
+            + len(footer)
+            + sum(len(role.name) + 32 for role in role_definitions)
+        )
+        if estimated_embed_length > 6000:
+            await interaction.response.send_message(
+                "The combined title, description, footer, and role text is too long for a Discord embed.",
+                ephemeral=True,
+            )
+            return
+
         await interaction.response.defer(ephemeral=True, thinking=True)
 
         try:
@@ -147,6 +160,7 @@ class RecruitmentCommands(commands.Cog):
         except discord.HTTPException:
             logger.exception("Could not create signup thread for party %s", party_id)
 
+        link_saved = False
         try:
             async with get_session_factory()() as session:
                 await PartyService(session).attach_discord_message(
@@ -154,8 +168,18 @@ class RecruitmentCommands(commands.Cog):
                     message_id=message.id,
                     thread_id=thread_id,
                 )
+            link_saved = True
         except Exception:
             logger.exception("Could not save Discord message IDs for party %s", party_id)
+
+        if not link_saved:
+            await interaction.followup.send(
+                f"Party post created: {message.jump_url}\n"
+                "I couldn't save its Discord message linkage. Do not create a duplicate; "
+                "an administrator needs to repair this party.",
+                ephemeral=True,
+            )
+            return
 
         if thread_id is None:
             await interaction.followup.send(
