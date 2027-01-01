@@ -19,7 +19,7 @@
 
 ## Phase 2 — Signup engine
 - [x] Transactional self-signup and unregister service methods
-- [x] Administrator add/remove/move service methods
+- [x] Administrator add/remove/move/replace/correct service methods
 - [x] Closed-party, invalid-role, duplicate-signup, and capacity validation in the service layer
 - [x] Signup and departure audit-event creation
 - [ ] Numbered reply signup handler
