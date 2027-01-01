@@ -40,7 +40,6 @@ class SignupService:
                 raise PartyClosed("This party is no longer accepting signups.")
 
             role = await self._role_at_position(party_id, role_number)
-            await self._ensure_role_has_space(role)
             existing = await self._signup_for_player(party_id, player_id)
             if existing is not None:
                 if existing.role_id == role.id:
@@ -48,6 +47,7 @@ class SignupService:
                 raise AlreadySignedUp(
                     "You already occupy another role. Send '-' before choosing a new role."
                 )
+            await self._ensure_role_has_space(role)
 
             signup = PartySignup(
                 id=uuid4(),
@@ -99,10 +99,10 @@ class SignupService:
         async with self.session.begin():
             party = await self._locked_party(party_id)
             role = await self._role_at_position(party_id, role_number)
-            await self._ensure_role_has_space(role)
             existing = await self._signup_for_player(party_id, player_id)
             if existing is not None:
                 raise AlreadySignedUp("That player already occupies a role in this party.")
+            await self._ensure_role_has_space(role)
 
             signup = PartySignup(
                 id=uuid4(),
