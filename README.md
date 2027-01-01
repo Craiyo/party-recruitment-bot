@@ -21,6 +21,21 @@ A configurable Discord bot for creating party-recruitment posts, managing role s
 - Commands for editing party configuration and administrator-only player management.
 - Statistics with date filters and configurable display timezone.
 
+## Creating a party
+
+The initial slash command is available as `/party create`. Provide a title, optional description/footer, and one role per line. Role capacity is optional; omit it or use `unlimited` for an uncapped role.
+
+Example role input:
+
+```text
+Tank | 1
+Healer | 1
+DPS | unlimited
+Scout
+```
+
+The command saves the party, publishes its recruitment embed, creates the signup thread, and stores the Discord message/thread IDs. Thread-reply signup handling is the next implementation step.
+
 ## Permission model
 
 | Action | Party creator | Regular member | Server administrator |
