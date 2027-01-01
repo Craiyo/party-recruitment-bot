@@ -125,6 +125,10 @@ docs/         Requirements and development roadmap
 tests/        Automated tests
 ```
 
+## Testing
+
+See [docs/TESTING.md](docs/TESTING.md) for the early-access test build, installation, database setup, first Discord test, and current limitations.
+
 ## Documentation
 
 - [Requirements](docs/REQUIREMENTS.md)
