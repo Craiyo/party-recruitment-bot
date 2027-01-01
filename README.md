@@ -15,11 +15,9 @@ A configurable Discord bot for creating party-recruitment posts, managing role s
 
 ## Planned Discord features
 
-- Custom recruitment header/title, description, footer, emojis, and mentions.
-- Numbered dynamic roles with player names and optional capacity.
-- Automatic discussion thread for each recruitment post.
 - Numbered role signup and `-` unregister replies in the party thread.
-- Live synchronization of the original recruitment post.
+- Live synchronization of the original recruitment post as signups change.
+- Commands for editing party configuration and administrator-only player management.
 - Statistics with date filters and configurable display timezone.
 
 ## Permission model
