@@ -26,8 +26,19 @@ class PartyService:
         roles: list[RoleDefinition],
     ) -> Party:
         async with self.session.begin():
+            party_id = uuid4()
+            role_models = [
+                PartyRole(
+                    id=uuid4(),
+                    party_id=party_id,
+                    name=role_definition.name,
+                    position=position,
+                    capacity=role_definition.capacity,
+                )
+                for position, role_definition in enumerate(roles, start=1)
+            ]
             party = Party(
-                id=uuid4(),
+                id=party_id,
                 guild_id=guild_id,
                 creator_id=creator_id,
                 channel_id=channel_id,
@@ -35,19 +46,9 @@ class PartyService:
                 description=description,
                 footer=footer,
                 status=RecruitmentStatus.RECRUITING,
+                roles=role_models,
             )
             self.session.add(party)
-
-            for position, role_definition in enumerate(roles, start=1):
-                self.session.add(
-                    PartyRole(
-                        id=uuid4(),
-                        party_id=party.id,
-                        name=role_definition.name,
-                        position=position,
-                        capacity=role_definition.capacity,
-                    )
-                )
 
             self.session.add(
                 PartyEvent(
