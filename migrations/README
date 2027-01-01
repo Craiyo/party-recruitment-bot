@@ -1,1 +1,10 @@
-Alembic migration scripts will be added here after the initial database models are defined.\n
+Alembic migrations are versioned in `migrations/versions/`.
+
+Configure `.env` with a PostgreSQL URL using the `postgresql+asyncpg://` scheme, then run:
+
+```bash
+alembic upgrade head
+alembic current
+```
+
+Never commit `.env` or database credentials. Review new migration files before applying them to a shared database.

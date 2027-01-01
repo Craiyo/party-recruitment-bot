@@ -1,45 +1,60 @@
 # Requirements baseline
 
-This document captures the supplied project requirements.
+This document records the agreed functional requirements and permission rules.
 
 ## Recruitment post
+
 - Custom multi-line header/title, description, and footer; support emojis and Discord mentions.
-- Show organizer, unique party ID, status, and dynamic numbered roles with player names.
-- Roles are user-defined, independently configured per party, reorderable, renameable, removable, and optionally capacity-limited.
-- Create an associated thread automatically; keep the original recruitment message synchronized in place.
+- Show organizer, unique party ID, recruiting/closed status, and dynamically numbered roles with player names.
+- Roles are user-defined and independently configured per party. They can be added, renamed, reordered, and removed, with optional capacity.
+- Create an associated thread automatically.
+- Keep the original recruitment message synchronized in place; edits must not create a replacement post.
 
 ## Signup
-- In the party thread, users can reply with a current role number or mention the bot followed by a role number.
-- `-` unregisters the user's previous signup.
-- Validate role numbers, closed status, capacity, duplicate signups, and role occupancy rules.
-- Confirm successful operations and report invalid/full-role attempts.
 
-## Status and permissions
-- Status values: recruiting and closed.
-- Party creator and server administrators can change status and manage the party.
-- Regular members can create parties and sign up.
-- Role editing and player management are restricted to the creator/admin according to the supplied permission matrix.
-- The later editing section specifically says only the original creator can edit; this conflicts with the earlier creator/admin matrix and must be clarified before implementation.
+- In the party thread, users can reply with the current role number or mention the bot followed by a role number.
+- `-` unregisters the user's current signup.
+- Validate role numbers, party status, capacity, duplicate signups, and role occupancy.
+- A player may hold only one active role per party.
+- A player may unregister and then choose another role.
+- Server administrators may move a player directly between roles; this is not a new signup event.
+- Confirm successful operations and explain invalid, closed, or full-role attempts.
+
+## Permissions
+
+- Party creators can edit party details, role names/order/capacities, and recruiting status.
+- Party creators cannot add, remove, replace, move, or otherwise alter another player's signup.
+- Regular members can create parties, sign themselves up, and unregister themselves.
+- Server administrators can perform all party configuration and player-management actions, including adding, removing, replacing, and moving players.
+- Every administrator-initiated player change must record the acting administrator, affected player, action, and timestamp.
+- Statistics are admin-only by default, with optional role-based grants.
 
 ## Player management and editing
-- Add, remove, replace, move, and correct registered players.
-- Edit header, description, footer, roles, order, and capacities after creation.
-- Deleting an occupied role requires confirmation.
-- Renaming/reordering a role must preserve its registrations.
-- Save changes and update the existing original message; do not create a replacement post.
+
+- Administrators can add, remove, replace, move, and correct registered players.
+- Renaming or reordering a role preserves registrations.
+- Deleting an occupied role requires explicit confirmation.
+- All successful edits update the existing recruitment message.
 
 ## Persistence and statistics
-- Support multiple concurrent parties and persist all state across restarts.
-- Track successful party creation events and successful signup events.
-- Preserve signup history and record departures separately.
-- Role changes within a party are not additional joins.
-- Admin-added signups count as joins and identify the actor.
-- Support server-wide and per-player counts, with date ranges: today, yesterday, last 7/30 days, this/previous month, this year, and custom range.
-- Store timestamps in UTC; display in a configured server timezone.
-- Statistics access is admin-only by default, with optional role-based grants.
 
-## Open decisions
-- Resolve the editing permission conflict described above.
-- Define whether one player may occupy multiple roles in the same party (recommended: one active role per player per party).
-- Define whether role capacity counts users, slots, or named roster entries.
-- Confirm the reference screenshot/design details when available.
+- Support multiple concurrent parties and persist state across bot restarts.
+- Track party creation and successful signup events.
+- Preserve signup history and record departures separately.
+- Role changes within a party do not count as additional joins.
+- Admin-added signups count as joins and identify the acting administrator.
+- Provide server-wide and per-player counts for today, yesterday, last 7/30 days, this/previous month, this year, and a custom date range.
+- Store timestamps in UTC and display them in the configured server timezone.
+
+## Capacity semantics
+
+- A role's capacity counts active player entries in that role.
+- A null capacity means unlimited.
+- Capacity must be enforced atomically so concurrent signup attempts cannot overfill a role.
+
+## Persistence model
+
+- PostgreSQL stores party configuration, current signups, and append-only event history.
+- A database uniqueness constraint enforces one active role per player per party.
+- Historical events remain available if a party is deleted.
+- Discord snowflake IDs are stored as 64-bit integers.
