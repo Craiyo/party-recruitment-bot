@@ -219,6 +219,18 @@ class SignupService:
                 )
                 signup.source = SignupSource.ADMIN
                 signup.added_by = actor_id
+            elif signup.player_name != new_player_name:
+                self._add_event(
+                    party,
+                    "signup_corrected",
+                    player_id=old_player_id,
+                    actor_id=actor_id,
+                    role_id=signup.role_id,
+                    details={
+                        "previous_name": signup.player_name,
+                        "new_name": new_player_name,
+                    },
+                )
 
             signup.player_id = new_player_id
             signup.player_name = new_player_name
