@@ -137,3 +137,61 @@ async def test_register_rejects_player_already_signed_up():
         )
 
     assert session.added == []
+
+
+@pytest.mark.asyncio
+async def test_admin_move_changes_role_without_creating_join_event():
+    party = make_party()
+    old_role = make_role(party.id, position=1, name="Tank")
+    target_role = make_role(party.id, position=2, name="Healer")
+    signup = PartySignup(
+        id=uuid4(),
+        party_id=party.id,
+        role_id=old_role.id,
+        player_id=400,
+        player_name="Player",
+        source="self_service",
+    )
+    session = FakeSession([party, target_role, signup, 0])
+
+    moved = await SignupService(session).admin_move(
+        party_id=party.id,
+        player_id=400,
+        target_role_number=2,
+        actor_id=900,
+    )
+
+    assert moved.role_id == target_role.id
+    assert [event.event_type for event in session.added] == ["signup_moved"]
+
+
+@pytest.mark.asyncio
+async def test_admin_replace_records_departure_and_new_join():
+    party = make_party()
+    role = make_role(party.id)
+    signup = PartySignup(
+        id=uuid4(),
+        party_id=party.id,
+        role_id=role.id,
+        player_id=400,
+        player_name="Old Player",
+        source="self_service",
+    )
+    session = FakeSession([party, signup, None])
+
+    replaced = await SignupService(session).admin_replace(
+        party_id=party.id,
+        old_player_id=400,
+        new_player_id=401,
+        new_player_name="New Player",
+        actor_id=900,
+    )
+
+    assert replaced.player_id == 401
+    assert replaced.player_name == "New Player"
+    assert replaced.source == "admin"
+    assert replaced.added_by == 900
+    assert [event.event_type for event in session.added] == [
+        "signup_removed_admin",
+        "signup_joined",
+    ]
