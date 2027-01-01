@@ -2,7 +2,7 @@
 
 A configurable Discord bot for creating party-recruitment posts, managing role signups, and recording recruitment activity.
 
-> **Development status:** PostgreSQL persistence and the transactional signup service layer are implemented. Discord commands, message/thread integration, and end-to-end behavior are still under development. This is not yet production-ready.
+> **Development status:** PostgreSQL persistence, the transactional signup service, and the initial `/party create` workflow are implemented. Thread-reply signups, roster synchronization, and end-to-end Discord testing remain under development. This is not yet production-ready.
 
 ## Implemented foundation
 
@@ -12,6 +12,7 @@ A configurable Discord bot for creating party-recruitment posts, managing role s
 - Party-row locking to serialize signup changes and prevent capacity races between bot operations.
 - Database uniqueness constraint enforcing one active role per player per party.
 - Audit events recording signup, departure, and administrator changes.
+- Initial `/party create` slash command with configurable roles, recruitment embed, and automatic signup thread.
 
 ## Planned Discord features
 
