@@ -31,14 +31,26 @@ class RecruitmentCommands(commands.Cog):
     async def create_party(
         self,
         interaction: discord.Interaction,
-        title: app_commands.Range[str, 1, 256],
-        roles: app_commands.Range[str, 1, 4000],
-        description: app_commands.Range[str, 0, 4000] = "",
-        footer: app_commands.Range[str, 0, 2000] = "",
+        title: str,
+        roles: str,
+        description: str = "",
+        footer: str = "",
     ) -> None:
         if interaction.guild_id is None or interaction.channel_id is None:
             await interaction.response.send_message(
                 "Party recruitment can only be created inside a server channel.",
+                ephemeral=True,
+            )
+            return
+
+        if not title.strip() or len(title) > 256:
+            await interaction.response.send_message(
+                "The title must contain 1–256 characters.", ephemeral=True
+            )
+            return
+        if len(description) > 4000 or len(footer) > 2000 or len(roles) > 4000:
+            await interaction.response.send_message(
+                "Description, footer, or role definitions exceed the allowed length.",
                 ephemeral=True,
             )
             return
