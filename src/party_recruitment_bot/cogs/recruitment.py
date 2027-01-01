@@ -67,9 +67,10 @@ class RecruitmentCommands(commands.Cog):
             + len(footer)
             + sum(len(role.name) + 32 for role in role_definitions)
         )
-        if estimated_embed_length > 6000:
+        if estimated_embed_length > 5700:
             await interaction.response.send_message(
-                "The combined title, description, footer, and role text is too long for a Discord embed.",
+                "The combined title, description, footer, and role text is too long "
+                "for a Discord embed.",
                 ephemeral=True,
             )
             return
@@ -184,7 +185,8 @@ class RecruitmentCommands(commands.Cog):
         if thread_id is None:
             await interaction.followup.send(
                 f"Party post created: {message.jump_url}\n"
-                "However, I couldn't create its signup thread. An administrator will need to repair it.",
+                "However, I couldn't create its signup thread. An administrator "
+                "will need to repair it.",
                 ephemeral=True,
             )
             return
