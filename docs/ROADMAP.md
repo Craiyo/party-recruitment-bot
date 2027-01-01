@@ -10,6 +10,7 @@
 ## Phase 1 — Core persistence and recruitment
 - [x] SQLAlchemy models for parties, roles, signups, and event history
 - [x] Initial Alembic migration
+- [x] Party/role/signup persistence constraints and indexes
 - [ ] Party creation service and unique party IDs
 - [ ] Dynamic role CRUD and safe reordering
 - [ ] Recruitment embed renderer
@@ -17,12 +18,14 @@
 - [ ] Persist and recover message/thread identifiers
 
 ## Phase 2 — Signup engine
-- [ ] Numbered reply signup
-- [ ] Bot mention signup
-- [ ] Unregister flow
-- [ ] Atomic capacity and duplicate validation
-- [ ] Closed-party validation
-- [ ] Signup confirmations and event history
+- [x] Transactional self-signup and unregister service methods
+- [x] Administrator add/remove/move service methods
+- [x] Closed-party, invalid-role, duplicate-signup, and capacity validation in the service layer
+- [x] Signup and departure audit-event creation
+- [ ] Numbered reply signup handler
+- [ ] Bot mention signup handler
+- [ ] Connect service methods to Discord thread messages
+- [ ] PostgreSQL concurrency/integration tests
 
 ## Phase 3 — Management
 - [ ] Creator-only party configuration commands
